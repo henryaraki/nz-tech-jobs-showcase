@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none';">
+<title>NZ Tech Jobs — Interactive Showcase</title>
+<style>
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172638;
+  background: #f5f7fa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+button, select { font: inherit; }
+button:focus-visible, select:focus-visible,
+#details-heading:focus-visible {
+  outline: 3px solid #0759a5;
+  outline-offset: 4px;
+}
+.page {
+  width: min(1180px, calc(100% - 40px));
+  margin: auto;
+  padding: 38px 0 64px;
+}
+header { margin-bottom: 28px; }
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  line-height: 1.2;
+  color: #152b43;
+}
+h2 { color: #172f49; font-size: 1.3rem; }
+h3 { color: #172f49; font-size: 1.08rem; }
+p { margin: 0 0 12px; }
+.purpose { max-width: 720px; color: #34485c; }
+.disclosure {
+  margin-top: 16px;
+  padding: 12px 15px;
+  border: 1px solid #a9b9c9;
+  border-radius: 7px;
+  background: #edf2f7;
+  color: #263c52;
+  font-size: .9rem;
+}
+.profile, .explore, .details-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #cbd5df;
+  border-radius: 9px;
+  background: white;
+}
+.profile { margin-bottom: 30px; }
+.profile-summary { color: #34485c; }
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.profile-label { color: #263c52; font-weight: 700; }
+.profile ul, .detail-section ul { padding-left: 22px; }
+.profile li, .detail-section li { margin: 4px 0; color: #34485c; }
+.explore { margin-bottom: 22px; }
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.filter-field { min-width: 0; }
+.filter-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #263c52;
+  font-size: .9rem;
+  font-weight: 700;
+}
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 30px 8px 10px;
+  border: 1px solid #718397;
+  border-radius: 6px;
+  background: white;
+  color: #172638;
+}
+.filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.reset-button, .job-action {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 1px solid #52677c;
+  border-radius: 6px;
+  background: white;
+  color: #203c58;
+  font-weight: 650;
+  cursor: pointer;
+}
+.reset-button:hover, .job-action:hover { background: #eaf0f6; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-areas: "details vacancies";
+  gap: 22px;
+  align-items: start;
+}
+.details-panel { grid-area: details; scroll-margin-top: 16px; }
+.vacancies-panel { grid-area: vacancies; min-width: 0; }
+.vacancies-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 15px;
+}
+.vacancies-heading h2 { margin: 0; }
+.count { color: #34485c; font-size: .9rem; font-weight: 600; }
+.job-list { display: grid; gap: 11px; }
+.job-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #c5d0db;
+  border-radius: 8px;
+  background: white;
+}
+.job-card.selected {
+  padding: 15px;
+  border: 2px solid #245b87;
+  background: #f0f5fa;
+}
+.job-card h3 { overflow-wrap: anywhere; margin-bottom: 5px; }
+.employer { color: #34485c; font-weight: 600; }
+.metadata { color: #40566b; font-size: .88rem; overflow-wrap: anywhere; }
+.list-score {
+  margin-top: 9px;
+  color: #243f5b;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.job-action {
+  display: inline-block;
+  margin-top: 11px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-color: #245b87;
+  color: #174c78;
+}
+.job-action[aria-pressed="true"] {
+  background: #174c78;
+  border-color: #174c78;
+  color: white;
+}
+.empty-state {
+  padding: 20px;
+  border: 1px solid #c5d0db;
+  border-radius: 8px;
+  background: white;
+  color: #263c52;
+}
+.detail-title { margin-bottom: 5px; overflow-wrap: anywhere; }
+.detail-meta { color: #34485c; font-size: .9rem; }
+.score-box {
+  margin-bottom: 19px;
+  padding: 15px;
+  border: 1px solid #a9b9c9;
+  border-radius: 7px;
+  background: #edf2f7;
+}
+.score-label {
+  display: block;
+  color: #263c52;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.score-value {
+  color: #173e62;
+  font-size: 1.8rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.score-disclosure, .score-note {
+  margin-top: 8px;
+  color: #34485c;
+  font-size: .86rem;
+}
+.detail-section { margin-top: 19px; }
+.detail-section h4 { color: #203b56; margin-bottom: 7px; }
+.detail-section p { color: #34485c; }
+.no-selection { color: #34485c; }
+[hidden] { display: none !important; }
+
+@media (max-width: 960px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "details" "vacancies";
+  }
+}
+@media (max-width: 520px) {
+  .page { width: calc(100% - 28px); padding-top: 25px; }
+  .profile, .explore, .details-panel { padding: 16px; }
+  .profile-grid, .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filter-actions { justify-content: stretch; }
+  .reset-button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+<h1>NZ Tech Jobs — Interactive Showcase</h1>
+<p class="purpose">Explore fictional job opportunities and see how an illustrative fit result can be explained against a fixed example profile.</p>
+<p class="disclosure">Interactive showcase — fictional data, illustrative results, no live product connection.</p>
+</header>
+
+<section class="profile" aria-labelledby="profile-heading">
+<h2 id="profile-heading">Illustrative profile</h2>
+<h3>Example product specialist</h3>
+<p class="profile-summary">A fictional professional experienced in product discovery, prioritisation and cross-functional collaboration.</p>
+<div class="profile-grid">
+<div>
+<p class="profile-label">Example strengths</p>
+<ul>
+<li>Product discovery</li>
+<li>Roadmap prioritisation</li>
+<li>Stakeholder collaboration</li>
+<li>Requirements analysis</li>
+<li>Basic data literacy</li>
+<li>Accessibility awareness</li>
+</ul>
+</div>
+<div>
+<p class="profile-label">Example gaps</p>
+<ul>
+<li>Advanced SQL</li>
+<li>Production software engineering</li>
+<li>Specialist security operations</li>
+</ul>
+</div>
+</div>
+</section>
+<section class="explore" aria-labelledby="explore-heading">
+<h2 id="explore-heading">Explore opportunities</h2>
+<div class="filters">
+<div class="filter-field">
+<label for="category-filter">Category</label>
+<select id="category-filter">
+<option value="all">All categories</option>
+<option value="Product">Product</option>
+<option value="Business Analysis">Business Analysis</option>
+<option value="Engineering">Engineering</option>
+</select>
+</div>
+<div class="filter-field">
+<label for="location-filter">Location</label>
+<select id="location-filter">
+<option value="all">All locations</option>
+<option value="Auckland">Auckland</option>
+<option value="Wellington">Wellington</option>
+<option value="Christchurch">Christchurch</option>
+</select>
+</div>
+<div class="filter-field">
+<label for="type-filter">Employment type</label>
+<select id="type-filter">
+<option value="all">All employment types</option>
+<option value="Permanent">Permanent</option>
+<option value="Fixed-term">Fixed-term</option>
+<option value="Contract">Contract</option>
+</select>
+</div>
+<div class="filter-field">
+<label for="sort-filter">Sort by</label>
+<select id="sort-filter">
+<option value="score">Fit Score (highest first)</option>
+<option value="title">Job title (A–Z)</option>
+</select>
+</div>
+</div>
+<div class="filter-actions">
+<button class="reset-button" id="reset-filters" type="button">Reset filters</button>
+</div>
+</section>
+
+<div class="workspace">
+<section class="details-panel" aria-labelledby="details-heading" aria-live="polite">
+<h2 id="details-heading" tabindex="-1">Vacancy details</h2>
+<p class="no-selection" id="no-selection">Select a vacancy to see its example requirements and fit rationale.</p>
+<article id="detail-content" hidden>
+<h3 class="detail-title" id="detail-title" tabindex="-1"></h3>
+<p class="employer" id="detail-employer"></p>
+<p class="detail-meta" id="detail-meta"></p>
+<div class="score-box">
+<span class="score-label">Illustrative Fit Score</span>
+<div class="score-value" id="detail-score"></div>
+<p class="score-disclosure">Interactive showcase — fictional data, illustrative results, no live product connection.</p>
+<p class="score-note">Fixed example score — not calculated, personalised or a recommendation.</p>
+</div>
+<section class="detail-section">
+<h4>Role overview</h4>
+<p id="detail-overview"></p>
+</section>
+<section class="detail-section">
+<h4>Example requirements</h4>
+<ul id="detail-requirements"></ul>
+</section>
+<section class="detail-section">
+<h4>Fit rationale</h4>
+<p id="detail-rationale"></p>
+</section>
+<section class="detail-section">
+<h4>Example gap</h4>
+<p id="detail-gap"></p>
+</section>
+</article>
+</section>
+
+<section class="vacancies-panel" aria-labelledby="vacancies-heading">
+<div class="vacancies-heading">
+<h2 id="vacancies-heading">Fictional vacancies</h2>
+<span class="count" id="result-count" role="status" aria-live="polite">8 of 8 fictional vacancies</span>
+</div>
+<div class="job-list" id="job-list"></div>
+<div class="empty-state" id="empty-state" hidden>
+<p>No fictional vacancies match these filters.</p>
+<p>Reset filters to explore all eight examples.</p>
+</div>
+</section>
+</div>
+<script>
+"use strict";
+
+const vacancies = [
+{
+id:"J01",title:"Product Owner",employer:"Fictional Employer A",
+city:"Auckland",category:"Product",type:"Permanent",score:92,
+overview:"Shape product priorities and coordinate delivery with a cross-functional team.",
+requirements:["Product discovery","Roadmap prioritisation","Stakeholder collaboration"],
+rationale:"The example profile aligns with discovery, prioritisation and stakeholder collaboration. Delivery depth is not assessed in this illustration.",
+gap:"Delivery depth is not assessed."
+},
+{
+id:"J02",title:"Product Analyst",employer:"Fictional Employer B",
+city:"Wellington",category:"Product",type:"Fixed-term",score:84,
+overview:"Explore product problems and turn findings into prioritised opportunities.",
+requirements:["Product discovery","Basic data literacy","Advanced SQL"],
+rationale:"Discovery and basic data literacy align with the example profile. Advanced SQL is an example gap.",
+gap:"Advanced SQL."
+},
+{
+id:"J03",title:"Business Analyst",employer:"Fictional Employer C",
+city:"Auckland",category:"Business Analysis",type:"Contract",score:84,
+overview:"Clarify business needs and coordinate agreement on requirements.",
+requirements:["Requirements analysis","Stakeholder collaboration","Basic data literacy"],
+rationale:"Requirements analysis and stakeholder collaboration align with the example profile. Analysis depth is not assessed in this illustration.",
+gap:"Analysis depth is not assessed."
+},
+{
+id:"J04",title:"Digital Product Coordinator",employer:"Fictional Employer D",
+city:"Christchurch",category:"Product",type:"Permanent",score:72,
+overview:"Coordinate product activities and support accessible digital experiences.",
+requirements:["Roadmap prioritisation","Accessibility awareness","Production software engineering"],
+rationale:"Prioritisation and accessibility awareness align with the example profile. Production software engineering is an example gap.",
+gap:"Production software engineering."
+},
+{
+id:"J05",title:"Process Analyst",employer:"Fictional Employer E",
+city:"Wellington",category:"Business Analysis",type:"Fixed-term",score:72,
+overview:"Clarify process needs and support analysis of improvement opportunities.",
+requirements:["Requirements analysis","Stakeholder collaboration","Advanced SQL"],
+rationale:"Requirements analysis and collaboration align with the example profile. Advanced SQL is an example gap.",
+gap:"Advanced SQL."
+},
+{
+id:"J06",title:"Data Analyst",employer:"Fictional Employer F",
+city:"Auckland",category:"Business Analysis",type:"Permanent",score:46,
+overview:"Explore sample business data and communicate analytical findings.",
+requirements:["Basic data literacy","Advanced SQL","Production software engineering"],
+rationale:"Basic data literacy aligns with the example profile. Advanced SQL and production software engineering are example gaps.",
+gap:"Advanced SQL and production software engineering."
+},
+{
+id:"J07",title:"Frontend Engineer",employer:"Fictional Employer G",
+city:"Christchurch",category:"Engineering",type:"Contract",score:34,
+overview:"Develop accessible interfaces for a fictional digital product.",
+requirements:["Accessibility awareness","Production software engineering","Advanced SQL"],
+rationale:"Accessibility awareness aligns with the example profile. Production software engineering and advanced SQL are example gaps.",
+gap:"Production software engineering and advanced SQL."
+},
+{
+id:"J08",title:"Security Engineer",employer:"Fictional Employer H",
+city:"Wellington",category:"Engineering",type:"Permanent",score:18,
+overview:"Support security operations and technical engineering for a fictional product.",
+requirements:["Specialist security operations","Production software engineering","Advanced SQL"],
+rationale:"The example profile does not include the specialist security, production engineering or advanced SQL skills illustrated by this role.",
+gap:"Specialist security operations, production software engineering and advanced SQL."
+}
+];
+
+const el = {
+category:document.getElementById("category-filter"),
+location:document.getElementById("location-filter"),
+type:document.getElementById("type-filter"),
+sort:document.getElementById("sort-filter"),
+reset:document.getElementById("reset-filters"),
+list:document.getElementById("job-list"),
+count:document.getElementById("result-count"),
+empty:document.getElementById("empty-state"),
+heading:document.getElementById("details-heading"),
+none:document.getElementById("no-selection"),
+detail:document.getElementById("detail-content"),
+title:document.getElementById("detail-title"),
+employer:document.getElementById("detail-employer"),
+meta:document.getElementById("detail-meta"),
+score:document.getElementById("detail-score"),
+overview:document.getElementById("detail-overview"),
+requirements:document.getElementById("detail-requirements"),
+rationale:document.getElementById("detail-rationale"),
+gap:document.getElementById("detail-gap")
+};
+
+let selectedId = null;
+
+function compareTitles(a,b) {
+return a.title.localeCompare(b.title,"en") ||
+a.id.localeCompare(b.id,"en");
+}
+
+function visibleJobs() {
+const category=el.category.value;
+const location=el.location.value;
+const type=el.type.value;
+
+const result=vacancies.filter(job =>
+(category==="all" || job.category===category) &&
+(location==="all" || job.city===location) &&
+(type==="all" || job.type===type)
+);
+
+result.sort(el.sort.value==="title"
+? compareTitles
+: (a,b)=>b.score-a.score || compareTitles(a,b));
+
+return result;
+}
+
+function node(tag,className,value) {
+const item=document.createElement(tag);
+if(className) item.className=className;
+if(value!==undefined) item.textContent=value;
+return item;
+}
+
+function renderList(jobs) {
+el.list.replaceChildren();
+
+jobs.forEach(job=>{
+const card=node("article","job-card");
+
+if(job.id===selectedId) {
+card.classList.add("selected");
+}
+
+const button=node("button","job-action","View details");
+button.type="button";
+button.setAttribute(
+"aria-label","View details for "+job.title
+);
+button.setAttribute(
+"aria-pressed",String(job.id===selectedId)
+);
+button.addEventListener("click",()=>selectJob(job.id));
+
+card.append(
+node("h3","",job.title),
+node("p","employer",job.employer),
+node("p","metadata",
+[job.city,job.category,job.type].join(" · ")),
+node("p","list-score",
+"Illustrative Fit Score: "+job.score+"/100"),
+button
+);
+
+el.list.appendChild(card);
+});
+}
+
+function renderDetail(job) {
+if(!job) {
+el.none.hidden=false;
+el.detail.hidden=true;
+return;
+}
+
+el.none.hidden=true;
+el.detail.hidden=false;
+
+el.title.textContent=job.title;
+el.employer.textContent=job.employer;
+el.meta.textContent=[
+job.city,job.category,job.type
+].join(" · ");
+
+el.score.textContent=job.score+"/100";
+el.overview.textContent=job.overview;
+el.rationale.textContent=job.rationale;
+el.gap.textContent=job.gap;
+
+el.requirements.replaceChildren();
+
+job.requirements.forEach(value=>{
+el.requirements.appendChild(
+node("li","",value)
+);
+});
+}
+
+function render() {
+const jobs=visibleJobs();
+
+if(!jobs.some(job=>job.id===selectedId)) {
+selectedId=null;
+}
+
+el.count.textContent=
+jobs.length+" of 8 fictional vacancies";
+
+el.empty.hidden=jobs.length!==0;
+
+renderList(jobs);
+
+renderDetail(
+jobs.find(job=>job.id===selectedId)||null
+);
+}
+
+function selectJob(id) {
+const job=visibleJobs().find(item=>item.id===id);
+
+if(!job) return;
+
+selectedId=id;
+render();
+
+el.heading.focus({preventScroll:true});
+
+el.heading.scrollIntoView({
+behavior:"auto",
+block:"start"
+});
+}
+
+function resetFilters() {
+el.category.value="all";
+el.location.value="all";
+el.type.value="all";
+el.sort.value="score";
+
+selectedId=null;
+render();
+}
+
+[el.category,el.location,el.type].forEach(control=>{
+control.addEventListener("change",()=>{
+selectedId=null;
+render();
+});
+});
+
+el.sort.addEventListener("change",render);
+
+el.reset.addEventListener("click",resetFilters);
+
+render();
+</script>
+</body>
+</html>
